@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="contenido-principal" class="sidebar seccion page">
 	<div class="container-lg">
 	

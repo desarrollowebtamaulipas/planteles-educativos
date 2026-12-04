@@ -1,3 +1,24 @@
+= 1.2.0 =
+Fecha: 3 de diciembre de 2026
+Departamento de Maquetación y Desarrollo Digital
+
+Mismos arreglos que el tema de Municipios (1.0.7 a 1.0.12), adaptados a Planteles:
+
+* [Security] El buscador mostraba el texto buscado tal cual en «Resultado de búsqueda para…»; con un enlace preparado se podía ejecutar código en el navegador de quien lo abriera. Ahora se muestra como texto.
+* [Security] Se escapan los datos de Configuraciones, Identidad, Temas de interés, redes sociales, portada, avisos, sitios de interés, datos duros, multimedia, convocatorias y galería.
+* [Security] Mapa de contacto e información de convocatorias: HTML normal e iframes (mapa o PDF), sin scripts.
+* [Security] Los archivos de inc/ ya no se pueden abrir directamente desde el navegador.
+* [Security] CORS: sólo se aceptan peticiones del propio dominio. Antes bastaba con que el dominio apareciera dentro del origen (por ejemplo «plantel.edu.mx.otro-sitio.com»), con permiso para usar la sesión.
+* [Security] Ya no se carga jQuery 1.11.3 (2015): se usa el de WordPress. Bootstrap 5.3.9, Swiper 11.2.10, Fancybox 5.0.36, Sticksy 0.2.0, CounterUp 2.1.0, Waypoints 4.0.1 y las fuentes van dentro del tema con versión fija.
+* [Security] Botones de «Compartir» propios, sin AddToAny (sin script externo ni iconos remotos). Messenger sólo en celulares.
+* [Security] Cabeceras de seguridad (X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy).
+* [Security] Los nombres de usuario y el nombre de quien captura las notas ya no se publican (API de usuarios, páginas de autor, mapas del sitio, datos de Yoast y oEmbed).
+* [Improve] Font Awesome sólo una vez (la del plugin; si falta, respaldo con verificación de integridad). Sin la fuente Cinzel ni el script de emojis.
+* [Improve] Contact Form 7 y Turnstile sólo en páginas con formulario. Google Analytics (Site Kit) se carga después de abrir la página.
+* [Improve] Imágenes de portada, avisos y sitios de interés con srcset, tamaño reservado y carga diferida.
+* [Improve] Menús por ubicación (Apariencia → Menús → Gestionar ubicaciones); si una ubicación no tiene menú, se usa el menú con ese nombre, como antes.
+* [Fix] Cada página tiene su propio título (Yoast); el logo del pie conserva su proporción en celulares; la búsqueda funciona con «&».
+
 = 1.1.7 =
 Fecha: 28 de Abril de 2026
 

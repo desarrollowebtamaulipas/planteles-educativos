@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <!-- Temas de interés -->
 <section id="temas-interes" class="seccion">
 	<div class="container-lg items-temas">
@@ -24,7 +25,7 @@
 						$image = wp_get_attachment_image_src( $attachment_id, $size );
 					?>
 					
-					<img src="<?php echo $image[0]; ?>" alt="<?php the_sub_field('titulo'); ?>" class="img-fluid">
+					<img loading="lazy" decoding="async" src="<?php echo esc_url( $image ? $image[0] : '' ); ?>" alt="<?php echo esc_attr( get_sub_field( 'titulo' ) ); ?>" class="img-fluid">
 					
 					<h4 class="text-center"><?php the_sub_field('titulo'); ?></h4>
 					
@@ -62,7 +63,7 @@
 						$image = wp_get_attachment_image_src( $attachment_id, $size );
 					?>
 					
-					<img src="<?php echo $image[0]; ?>" alt="<?php the_sub_field('titulo'); ?>" class="img-fluid">
+					<img loading="lazy" decoding="async" src="<?php echo esc_url( $image ? $image[0] : '' ); ?>" alt="<?php echo esc_attr( get_sub_field( 'titulo' ) ); ?>" class="img-fluid">
 					
 					<h4 class="text-center"><?php the_sub_field('titulo'); ?></h4>
 					
@@ -101,7 +102,7 @@
 						$image = wp_get_attachment_image_src( $attachment_id, $size );
 					?>
 					
-					<img src="<?php echo $image[0]; ?>" alt="<?php the_sub_field('titulo'); ?>" class="img-fluid">
+					<img loading="lazy" decoding="async" src="<?php echo esc_url( $image ? $image[0] : '' ); ?>" alt="<?php echo esc_attr( get_sub_field( 'titulo' ) ); ?>" class="img-fluid">
 					
 					<h4 class="text-center"><?php the_sub_field('titulo'); ?></h4>
 					
@@ -139,7 +140,7 @@
 						$image = wp_get_attachment_image_src( $attachment_id, $size );
 					?>
 					
-					<img src="<?php echo $image[0]; ?>" alt="<?php the_sub_field('titulo'); ?>" class="img-fluid">
+					<img loading="lazy" decoding="async" src="<?php echo esc_url( $image ? $image[0] : '' ); ?>" alt="<?php echo esc_attr( get_sub_field( 'titulo' ) ); ?>" class="img-fluid">
 					
 					<h4 class="text-center"><?php the_sub_field('titulo'); ?></h4>
 					

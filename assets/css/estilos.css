@@ -979,6 +979,12 @@ h1, h2, h3, h4, h5, h6 {
 #footer .informacion-logo img{
   max-height: 40px;
   margin-bottom: 24px;
+  /* El logo conserva su proporción (en Safari se estiraba). */
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  align-self: flex-start;
+  object-fit: contain;
 }
 
 /* Single */
@@ -1021,6 +1027,41 @@ h1, h2, h3, h4, h5, h6 {
 
 #compartir-nota .addtoany_list a{
   margin-right: 10px;
+}
+
+/* Botones de compartir propios: mismo aspecto que tenían con AddToAny. */
+.compartir-redes {
+  display: inline;
+  line-height: 16px;
+}
+
+#compartir-nota .compartir-redes,
+#compartir-convocatoria .compartir-redes {
+  margin-left: 10px;
+}
+
+.compartir-redes a {
+  display: inline-block;
+  padding: 0 4px;
+  font-size: 16px;
+  vertical-align: middle;
+  border: 0;
+  box-shadow: none;
+}
+
+#compartir-nota .compartir-redes a {
+  margin-right: 10px;
+}
+
+.compartir-redes a img {
+  display: inline-block;
+  vertical-align: baseline;
+  border: 0;
+}
+
+.compartir-redes a:hover img,
+.compartir-redes a:focus img {
+  opacity: 0.7;
 }
 
 #contenido-principal .article-content{
@@ -1529,7 +1570,8 @@ a img.aligncenter {
   
   #footer .informacion-logo img{
     max-height: 40px;
-    width: fit-content;
+    width: auto;
+    max-width: 100%;
   }
   
   #footer .informacion-logo > div{

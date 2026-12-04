@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="contenido-principal" class="sin-sidebar seccion">
 	<div class="container-lg">
 
@@ -6,7 +7,7 @@
 			<div class="col-lg-8">
 			
 				<div class="row-titulo">
-					<h2 class="titulo-row">Resultado de búsqueda para <i><?php echo $_GET['s'] ?></i></h2>
+					<h2 class="titulo-row">Resultado de búsqueda para <i><?php echo esc_html( get_search_query( false ) ); ?></i></h2>
 					<div class="borde-hr"><hr></div>
 				</div>
 		

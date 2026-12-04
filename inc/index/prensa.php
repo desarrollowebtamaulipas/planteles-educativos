@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <?php
 	
 	$argsprensa = array(
@@ -34,7 +35,7 @@
 			<div class="col-sm-6 col-md-6 col-lg-3 mt-3 mb-3">
 				<div class="item-boletin">
 					
-					<a href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'prensa', array( 'alt' => get_the_title(), 'class' => 'img-fluid' ) ); ?></a>
+					<a href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'prensa', array( 'alt' => get_the_title(), 'class' => 'img-fluid', 'loading' => 'lazy' ) ); ?></a>
 					<h6><?php echo get_the_date(); ?></h6>
 					<h4><?php the_title(); ?></h4>
 					<a href="<?php the_permalink(); ?>" class="d-block fw-semibold color-primario hover-primario-o">Continuar leyendo...</a>

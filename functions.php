@@ -105,7 +105,7 @@
 				
 				// Agregar la imagen a la salida de la galería Swiper
 				$gallery_output .= '<div class="swiper-slide">';
-				$gallery_output .= '<a href="'. $image_full .'" data-fancybox="galeria"><img class="img-galeria" src="' . $image_url . '" alt="' . $image_title . '"></a>';
+				$gallery_output .= '<a href="'. esc_url( $image_full ) .'" data-fancybox="galeria"><img class="img-galeria" src="' . esc_url( $image_url ) . '" alt="' . esc_attr( $image_title ) . '"></a>';
 				$gallery_output .= '</div>';
 			}
 			
@@ -125,27 +125,27 @@
 // Reemplazar la salida de la galería nativa con Swiper
 	add_filter('post_gallery', 'replace_gallery_with_swiper', 10, 2);
 	
-// Desactiva CORS
+// Peticiones desde otros dominios (CORS): sólo se aceptan las del propio sitio. Antes se revisaba si el dominio del
+// sitio aparecía en cualquier parte del origen, así que «https://plantel.edu.mx.otro-sitio.com» también pasaba, con
+// permiso para usar la sesión de quien visitara ese otro sitio. Ahora el dominio tiene que ser exactamente el mismo.
+	function planteles_origen_propio( $origen ) {
+		$host = wp_parse_url( (string) $origen, PHP_URL_HOST );
+		$propio = wp_parse_url( home_url(), PHP_URL_HOST );
+		return $host && $propio && strtolower( $host ) === strtolower( $propio );
+	}
+
 	add_filter('allowed_http_origins', function($origins) {
-		$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-		$home = parse_url(home_url(), PHP_URL_HOST);
-		
-		if (strpos($origin, $home) !== false) {
-			return array($origin);
-		}
-		
-		return array();
+		$origin = isset( $_SERVER['HTTP_ORIGIN'] ) ? (string) $_SERVER['HTTP_ORIGIN'] : '';
+		return planteles_origen_propio( $origin ) ? array( $origin ) : array();
 	}, 10);
 	
 	add_action('rest_api_init', function() {
 		remove_filter('rest_pre_serve_request', 'rest_send_cors_headers');
 		
 		add_filter('rest_pre_serve_request', function($value) {
-			$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-			$home_host = parse_url(home_url(), PHP_URL_HOST);
-	
-			if ($origin && strpos($origin, $home_host) !== false) {
-				header("Access-Control-Allow-Origin: $origin");
+			$origin = isset( $_SERVER['HTTP_ORIGIN'] ) ? (string) $_SERVER['HTTP_ORIGIN'] : '';
+			if ( planteles_origen_propio( $origin ) ) {
+				header( 'Access-Control-Allow-Origin: ' . esc_url_raw( $origin ) );
 				header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 				header("Access-Control-Allow-Credentials: true");
 				header("Vary: Origin");
@@ -207,5 +207,195 @@
 	}
 	
 	new PlantelesEducativosThemeUpdater();
+
+// Ubicaciones de los menús: en Apariencia → Menús → Gestionar ubicaciones se elige qué menú va en cada lugar.
+	function planteles_ubicaciones_de_menu() {
+		register_nav_menus( array(
+			'menu-principal'  => 'Menú Principal (barra de color del encabezado y menú del celular)',
+			'menu-secundario' => 'Menú Secundario (barra oscura: Gobierno de Tamaulipas, Servicios en línea)',
+			'menu-inferior'   => 'Menú Inferior (pie de página, «Más información»)',
+		) );
+	}
+	add_action( 'after_setup_theme', 'planteles_ubicaciones_de_menu' );
+
+// Pinta el menú asignado a una ubicación (Apariencia → Menús → Gestionar ubicaciones), sin importar cómo se llame.
+// Antes el tema buscaba el menú por nombre («menu-principal», etc.) y la ubicación no contaba. Mientras una ubicación
+// no tenga menú asignado, se sigue usando el menú con ese nombre, para que ningún sitio cambie al actualizar.
+	function planteles_menu( $ubicacion, $clase ) {
+		$args = array( 'theme_location' => $ubicacion, 'menu_class' => $clase );
+		if ( ! has_nav_menu( $ubicacion ) && wp_get_nav_menu_object( $ubicacion ) ) $args['menu'] = $ubicacion;
+		wp_nav_menu( $args );
+	}
+
+// HTML de campos que llenan los usuarios (mapa, convocatorias, CTA): se deja el HTML de una
+// entrada normal más el iframe del mapa o del PDF, y se quitan scripts y atributos de eventos.
+	function planteles_html_seguro( $html ) {
+		$permitido = wp_kses_allowed_html( 'post' );
+		$permitido['iframe'] = array(
+			'src' => true, 'width' => true, 'height' => true, 'style' => true, 'title' => true, 'class' => true,
+			'loading' => true, 'allowfullscreen' => true, 'referrerpolicy' => true, 'frameborder' => true, 'allow' => true,
+		);
+		return wp_kses( (string) $html, $permitido );
+	}
+
+// ── Carga de archivos ────────────────────────────────────────────────
+
+// Dirección de un archivo de assets/ con la versión del tema, para que el navegador tome el nuevo al actualizar.
+	function planteles_asset( $ruta, $version = true ) {
+		$url = get_template_directory_uri() . '/assets/' . $ruta;
+		if ( $version ) $url = add_query_arg( 'ver', wp_get_theme( get_template() )->get( 'Version' ), $url );
+		return esc_url( $url );
+	}
+
+// El título de cada página lo pone WordPress (y Yoast SEO), en lugar de repetir el nombre del sitio en todas.
+	add_theme_support( 'title-tag' );
+
+	add_action( 'wp_enqueue_scripts', function () {
+		// jQuery: el de WordPress, en el <head>. Antes el tema cargaba además jQuery 1.11.3 (2015) desde un CDN.
+		wp_enqueue_script( 'jquery' );
+
+		// Contact Form 7 y el captcha de Cloudflare (Turnstile) sólo en las páginas que tienen un formulario.
+		$post = get_post();
+		$con_formulario = is_singular() && $post && has_shortcode( $post->post_content, 'contact-form-7' );
+		if ( ! $con_formulario ) {
+			wp_dequeue_script( 'contact-form-7' );
+			wp_dequeue_script( 'swv' );
+			wp_dequeue_style( 'contact-form-7' );
+			wp_dequeue_script( 'cloudflare-turnstile' );
+			wp_dequeue_script( 'wpcf7-recaptcha' );
+			wp_dequeue_script( 'google-recaptcha' );
+		}
+
+		// Font Awesome lo carga el plugin Font Awesome (activo en la red). Si algún día se desactiva, el tema carga
+		// su versión de respaldo desde cdnjs, con verificación de integridad.
+		if ( ! wp_style_is( 'font-awesome-official', 'enqueued' ) && ! wp_script_is( 'font-awesome-official', 'enqueued' ) ) {
+			wp_enqueue_style( 'planteles-font-awesome', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css', array(), null );
+		}
+	}, 100 );
+
+	add_filter( 'style_loader_tag', function ( $tag, $handle ) {
+		if ( $handle === 'planteles-font-awesome' ) {
+			$tag = str_replace( ' href=', ' integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" href=', $tag );
+		}
+		return $tag;
+	}, 10, 2 );
+
+// Botones de «Compartir». Antes los ponía el plugin AddToAny, que cargaba un script de static.addtoany.com
+// en cada página y tomaba los iconos de tamaulipas.gob.mx. Ahora son enlaces directos a cada red, con los mismos
+// iconos guardados en el tema (assets/img/icons) y sin ningún script externo. Messenger sólo se ofrece en celulares,
+// porque en computadora Facebook pide una aplicación registrada para compartir por Messenger.
+	function planteles_compartir() {
+		$url   = rawurlencode( get_permalink() );
+		$texto = rawurlencode( html_entity_decode( get_the_title(), ENT_QUOTES, 'UTF-8' ) );
+		$redes = array(
+			'facebook'           => array( 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' . $url ),
+			'whatsapp'           => array( 'WhatsApp', 'https://api.whatsapp.com/send?text=' . $texto . '%20' . $url ),
+			'x'                  => array( 'X', 'https://x.com/intent/tweet?url=' . $url . '&text=' . $texto ),
+			'linkedin'           => array( 'LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' . $url ),
+			'facebook_messenger' => array( 'Messenger', 'fb-messenger://share/?link=' . $url ),
+			'telegram'           => array( 'Telegram', 'https://t.me/share/url?url=' . $url . '&text=' . $texto ),
+		);
+		echo '<div class="compartir-redes">';
+		foreach ( $redes as $red => $datos ) {
+			$clase = 'compartir-' . $red . ( $red === 'facebook_messenger' ? ' d-lg-none' : '' );
+			$href  = esc_url( $datos[1], array( 'https', 'fb-messenger' ) );
+			echo '<a class="' . esc_attr( $clase ) . '" href="' . $href . '" title="' . esc_attr( $datos[0] ) . '" target="_blank" rel="nofollow noopener noreferrer">'
+				. '<img src="' . planteles_asset( 'img/icons/' . $red . '.svg', false ) . '" width="20" height="20" alt="' . esc_attr( $datos[0] ) . '"></a>';
+		}
+		echo '</div>';
+	}
+
+// ── Seguridad ───────────────────────────────────────────────────────
+
+// Cabeceras de seguridad en las páginas públicas (el escritorio ya tiene las suyas):
+// - nosniff: el navegador no interpreta un archivo como otro tipo (por ejemplo, una imagen como script);
+// - SAMEORIGIN: otros sitios no pueden mostrar éste dentro de un marco para engañar a quien lo visita;
+// - Referrer-Policy: a otros sitios sólo se les dice de qué dominio viene la visita, no la dirección completa;
+// - Permissions-Policy: la página no puede pedir cámara, micrófono, ubicación, pagos ni USB (no los usa).
+	add_filter( 'wp_headers', function ( $cabeceras ) {
+		$cabeceras['X-Content-Type-Options'] = 'nosniff';
+		$cabeceras['X-Frame-Options']        = 'SAMEORIGIN';
+		$cabeceras['Referrer-Policy']        = 'strict-origin-when-cross-origin';
+		$cabeceras['Permissions-Policy']     = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()';
+		return $cabeceras;
+	} );
+
+// Nombres de usuario: no se publican para quien no ha iniciado sesión. Con el usuario, adivinar una contraseña es
+// la mitad del trabajo.
+// - La lista de usuarios de la API (/wp-json/wp/v2/users) sólo responde con sesión iniciada.
+	add_filter( 'rest_endpoints', function ( $rutas ) {
+		if ( ! is_user_logged_in() ) {
+			foreach ( array_keys( $rutas ) as $ruta ) {
+				if ( strpos( $ruta, '/wp/v2/users' ) === 0 ) unset( $rutas[ $ruta ] );
+			}
+		}
+		return $rutas;
+	} );
+// - Las páginas de autor (/author/usuario/ y ?author=1) dan «Página no encontrada».
+	add_filter( 'redirect_canonical', function ( $destino ) {
+		return ( isset( $_GET['author'] ) && ! is_user_logged_in() ) ? false : $destino;
+	} );
+	add_action( 'template_redirect', function () {
+		if ( is_author() && ! is_user_logged_in() ) {
+			global $wp_query;
+			$wp_query->set_404();
+			status_header( 404 );
+			nocache_headers();
+		}
+	}, 1 );
+// - Los mapas del sitio no listan autores (el de WordPress y el de Yoast).
+	add_filter( 'wp_sitemaps_add_provider', function ( $proveedor, $nombre ) {
+		return $nombre === 'users' ? false : $proveedor;
+	}, 10, 2 );
+	add_filter( 'wpseo_sitemap_exclude_author', '__return_empty_array' );
+// - Las notas ya no publican el nombre de quien las capturó: ni en los datos para Google (Yoast), ni en «Escrito
+//   por» al compartir en Slack/Teams, ni en la ficha que usan otros sitios para incrustarlas (oEmbed).
+	add_filter( 'wpseo_schema_needs_author', '__return_false' );
+	add_filter( 'wpseo_schema_article', function ( $datos ) {
+		unset( $datos['author'] );
+		return $datos;
+	} );
+	add_filter( 'wpseo_enhanced_slack_data', function ( $datos ) {
+		unset( $datos[ __( 'Written by', 'wordpress-seo' ) ] );
+		return $datos;
+	} );
+	add_filter( 'oembed_response_data', function ( $datos ) {
+		unset( $datos['author_name'], $datos['author_url'] );
+		return $datos;
+	} );
+
+// Google Analytics (Site Kit): su script pesa unos 180 KB y se descargaba al mismo tiempo que la página. Ahora se
+// pide 1.5 segundos después de que la página terminó de cargar. No se pierden datos: Site Kit deja anotada la visita
+// en una fila (dataLayer) y el script la envía en cuanto llega.
+	add_filter( 'script_loader_tag', function ( $etiqueta, $handle, $src ) {
+		if ( $handle !== 'google_gtagjs' || ! $src ) return $etiqueta;
+		$cargador = '<script id="google_gtagjs-js">(function(){var c=function(){var s=document.createElement("script");s.async=true;s.src='
+			. wp_json_encode( $src ) . ';document.head.appendChild(s);};var l=function(){setTimeout(c,1500);};'
+			. 'if(document.readyState==="complete"){l();}else{window.addEventListener("load",l);}})();</script>';
+		return preg_replace( '#<script[^>]*\bid=[\'"]google_gtagjs-js[\'"][^>]*></script>#', $cargador, $etiqueta, 1 );
+	}, 30, 3 );
+
+// Emojis: los navegadores actuales ya los muestran; WordPress agregaba un script y estilos en cada página.
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+
+// Imágenes de la portada (imagen de portada, avisos, sitios de interés): atributos para que el navegador baje el
+// tamaño que necesita (srcset/sizes), reserve el espacio (width/height) y deje para después las que no se ven
+// al abrir la página (loading="lazy"). $primera: la imagen principal, que se pide con prioridad.
+	function planteles_img_attrs( $post_id, $sizes, $primera = false ) {
+		$id = get_post_thumbnail_id( $post_id );
+		$attrs = '';
+		if ( $id ) {
+			$meta = wp_get_attachment_metadata( $id );
+			if ( ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
+				$attrs .= ' width="' . (int) $meta['width'] . '" height="' . (int) $meta['height'] . '"';
+			}
+			$srcset = wp_get_attachment_image_srcset( $id, 'full' );
+			if ( $srcset ) $attrs .= ' srcset="' . esc_attr( $srcset ) . '" sizes="' . esc_attr( $sizes ) . '"';
+		}
+		$attrs .= $primera ? ' fetchpriority="high"' : ' loading="lazy"';
+		return $attrs . ' decoding="async"';
+	}
 
 ?>

@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <!-- Ubicación -->
 <section id="ubicacion" class="seccion">
 	<div class="container-lg ubicacion">
@@ -15,7 +16,7 @@
 			<div class="col-lg-12">
 			
 				<div class="google_map">
-					<?php echo get_field('contacto_mapa', 'options'); ?>
+					<?php echo planteles_html_seguro( get_field( 'contacto_mapa', 'options' ) ); ?>
 				</div>
 			
 			</div>

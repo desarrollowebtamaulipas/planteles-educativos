@@ -1,10 +1,11 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="contenido-principal" class="sin-sidebar seccion">
 	<div class="container-lg">
 
 		<div class="row">
 			
 			<div class="col-lg-12 row-titulo">
-				<h2 class="titulo-row">Resultado de búsqueda para <i><?php echo $_GET['s'] ?></i> en sala de prensa</h2>
+				<h2 class="titulo-row">Resultado de búsqueda para <i><?php echo esc_html( get_search_query( false ) ); ?></i> en sala de prensa</h2>
 				<div class="borde-hr"><hr></div>
 			</div>
 			

@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <!-- Datos -->
 <section id="datos" class="seccion">
 	<div class="container-lg">
@@ -44,7 +45,7 @@
 						
 					<div class="d-flex justify-content-center">
 						<div class="col-md-3 col-12">
-							<a href="<?php echo $link_boton; ?>" class="btn btn-md w-100 text-white bg-primario-o fw-light"><?php echo $title_boton; ?></a>
+							<a href="<?php echo esc_url( $link_boton ); ?>" class="btn btn-md w-100 text-white bg-primario-o fw-light"><?php echo esc_html( $title_boton ); ?></a>
 						</div>
 					</div>
 				

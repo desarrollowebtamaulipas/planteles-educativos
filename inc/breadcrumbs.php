@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="breadcrumbs">
 	<div class="container-lg">
 	

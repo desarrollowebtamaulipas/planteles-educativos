@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="contenido-principal" class="sidebar seccion page">
 	<div class="container-lg">
 	
@@ -15,7 +16,7 @@
 				</div>
 				
 				<div id="compartir-nota" class="d-flex d-inline">
-					<?php echo '<div class=compartir>Compartir</div>'; echo do_shortcode('[addtoany]'); ?>
+					<?php echo '<div class=compartir>Compartir</div>'; planteles_compartir(); ?>
 				</div>
 				
 				<div class="entry">
